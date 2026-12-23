@@ -222,6 +222,15 @@ TEST_CASE("templates") {
     CHECK(env.render("{% for city in cities %}{% include \"city.tpl\" %}{% endfor %}", loop_data) == "0:Munich;1:New York;");
   }
 
+  SUBCASE("text after nested block") {
+    inja::Environment env;
+    env.include_template("base", env.parse("<{% block content %}{% endblock %}>"));
+    env.include_template("middle", env.parse("{% extends \"base\" %}{% block content %}a {% block inner %}b{% endblock %} c{% endblock %}"));
+
+    CHECK(env.render("{% extends \"base\" %}{% block content %}one {% block inner %}two{% endblock %} three{% endblock %}", data) == "<one two three>");
+    CHECK(env.render("{% extends \"middle\" %}{% block content %}one {{ super() }} three{% endblock %}{% block inner %}two{% endblock %}", data) == "<one a two c three>");
+  }
+
   SUBCASE("count variables") {
     inja::Environment env;
     const inja::Template t1 = env.parse("Hello {{ name }}");
