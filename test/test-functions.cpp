@@ -33,6 +33,8 @@ TEST_CASE("functions") {
     CHECK(env.render("{{ 1+3 }}", data) == "4");
     CHECK(env.render("{{ 1-3 }}", data) == "-2");
     CHECK(env.render("{{ 3 - 21 }}", data) == "-18");
+    CHECK(env.render("{% set age=12 %}{% set age=age-3 %}{{age}}", data) == "9");
+    CHECK(env.render("{% set age=12 %}{{age- 3}}", data) == "9");
     CHECK(env.render("{{ 1 + 1 * 3 }}", data) == "4");
     CHECK(env.render("{{ (1 + 1) * 3 }}", data) == "6");
     CHECK(env.render("{{ 5 / 2 }}", data) == "2.5");
