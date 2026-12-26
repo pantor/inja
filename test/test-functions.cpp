@@ -119,12 +119,14 @@ TEST_CASE("functions") {
 
   SUBCASE("first") {
     CHECK(env.render("{{ first(names) }}", data) == "Jeff");
+    CHECK_THROWS_WITH(env.render("{{ first([]) }}", data), "[inja.exception.render_error] (at 1:4) first of an empty array");
     // CHECK_THROWS_WITH( env.render("{{ first(5) }}", data), "[inja.exception.json_error]
     // [json.exception.type_error.302] type must be array, but is number" );
   }
 
   SUBCASE("last") {
     CHECK(env.render("{{ last(names) }}", data) == "Tom");
+    CHECK_THROWS_WITH(env.render("{{ last([]) }}", data), "[inja.exception.render_error] (at 1:4) last of an empty array");
     // CHECK_THROWS_WITH( env.render("{{ last(5) }}", data), "[inja.exception.json_error]
     // [json.exception.type_error.302] type must be array, but is number" );
   }
@@ -166,6 +168,7 @@ TEST_CASE("functions") {
   SUBCASE("max") {
     CHECK(env.render("{{ max([1, 2, 3]) }}", data) == "3");
     CHECK(env.render("{{ max([-5.2, 100.2, 2.4]) }}", data) == "100.2");
+    CHECK_THROWS_WITH(env.render("{{ max([]) }}", data), "[inja.exception.render_error] (at 1:4) max of an empty array");
     // CHECK_THROWS_WITH( env.render("{{ max(name) }}", data), "[inja.exception.json_error]
     // [json.exception.type_error.302] type must be array, but is string" );
   }
@@ -173,6 +176,7 @@ TEST_CASE("functions") {
   SUBCASE("min") {
     CHECK(env.render("{{ min([1, 2, 3]) }}", data) == "1");
     CHECK(env.render("{{ min([-5.2, 100.2, 2.4]) }}", data) == "-5.2");
+    CHECK_THROWS_WITH(env.render("{{ min([]) }}", data), "[inja.exception.render_error] (at 1:4) min of an empty array");
     // CHECK_THROWS_WITH( env.render("{{ min(name) }}", data), "[inja.exception.json_error]
     // [json.exception.type_error.302] type must be array, but is string" );
   }

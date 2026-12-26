@@ -2537,8 +2537,11 @@ class Renderer : public NodeVisitor {
       make_result(args[0]->find(name) != args[0]->end());
     } break;
     case Op::First: {
-      const auto result = &get_arguments<1>(node)[0]->front();
-      data_eval_stack.push(result);
+      const auto args = get_arguments<1>(node);
+      if (args[0]->empty()) {
+        throw_renderer_error("first of an empty array", node);
+      }
+      data_eval_stack.push(&args[0]->front());
     } break;
     case Op::Float: {
       make_result(std::stod(get_arguments<1>(node)[0]->get_ref<const json::string_t&>()));
@@ -2547,8 +2550,11 @@ class Renderer : public NodeVisitor {
       make_result(std::stoi(get_arguments<1>(node)[0]->get_ref<const json::string_t&>()));
     } break;
     case Op::Last: {
-      const auto result = &get_arguments<1>(node)[0]->back();
-      data_eval_stack.push(result);
+      const auto args = get_arguments<1>(node);
+      if (args[0]->empty()) {
+        throw_renderer_error("last of an empty array", node);
+      }
+      data_eval_stack.push(&args[0]->back());
     } break;
     case Op::Length: {
       const auto val = get_arguments<1>(node)[0];
@@ -2565,11 +2571,17 @@ class Renderer : public NodeVisitor {
     } break;
     case Op::Max: {
       const auto args = get_arguments<1>(node);
+      if (args[0]->empty()) {
+        throw_renderer_error("max of an empty array", node);
+      }
       const auto result = std::max_element(args[0]->begin(), args[0]->end());
       data_eval_stack.push(&(*result));
     } break;
     case Op::Min: {
       const auto args = get_arguments<1>(node);
+      if (args[0]->empty()) {
+        throw_renderer_error("min of an empty array", node);
+      }
       const auto result = std::min_element(args[0]->begin(), args[0]->end());
       data_eval_stack.push(&(*result));
     } break;
