@@ -1219,6 +1219,12 @@ class Lexer {
       if (!std::isalnum(ch) && ch != '.' && ch != '/' && ch != '_' && ch != '-') {
         break;
       }
+      // A '-' only belongs to the identifier if a name follows it, as in
+      // "double-greetings". Before a number or whitespace it is the minus
+      // operator, as in "age-3" or "age- 3".
+      if (ch == '-' && (pos + 1 >= m_in.size() || (!std::isalpha(m_in[pos + 1]) && m_in[pos + 1] != '_'))) {
+        break;
+      }
       pos += 1;
     }
     return make_token(Token::Kind::Id);
