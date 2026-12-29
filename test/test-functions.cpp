@@ -346,4 +346,10 @@ TEST_CASE("combinations") {
   CHECK(env.render("{{ not (true) }}", data) == "false");
   CHECK(env.render("{{ true or (true or true) }}", data) == "true");
   CHECK(env.render("{{ at(list_of_objects, 1).b }}", data) == "3");
+
+  // The element name is not looked up in the data itself
+  data["b"] = 42;
+  CHECK(env.render("{{ at(list_of_objects, 1).b }}", data) == "3");
+  CHECK(env.render("{% for name in names %}{{ (brother).name }},{% endfor %}", data) == "Chris,Chris,Chris,");
+  CHECK_THROWS_WITH(env.render("{{ (unknown).element }}", data), "[inja.exception.render_error] (at 1:5) variable 'unknown' not found");
 }
