@@ -2591,8 +2591,8 @@ class Renderer : public NodeVisitor {
       const auto args = get_arguments<2>(node);
       const auto precision = args[1]->get<const json::number_integer_t>();
       const double result = std::round(args[0]->get<const json::number_float_t>() * std::pow(10.0, precision)) / std::pow(10.0, precision);
-      if (precision == 0) {
-        make_result(static_cast<int>(result));
+      if (precision == 0 && std::abs(result) < 9223372036854775808.0) { // 2^63, larger values do not fit into an integer
+        make_result(static_cast<json::number_integer_t>(result));
       } else {
         make_result(result);
       }
