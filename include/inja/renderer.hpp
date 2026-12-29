@@ -70,6 +70,7 @@ class Renderer : public NodeVisitor {
   std::stack<const DataNode*> not_found_stack;
 
   bool break_rendering {false};
+  bool resolve_names {true}; // false while visiting the element name of the dot operator
 
   static bool truthy(const json* data) {
     if (data->is_boolean()) {
@@ -217,7 +218,10 @@ class Renderer : public NodeVisitor {
   }
 
   void visit(const DataNode& node) override {
-    if (additional_data.contains(node.ptr)) {
+    if (!resolve_names) {
+      data_eval_stack.push(nullptr);
+      not_found_stack.emplace(&node);
+    } else if (additional_data.contains(node.ptr)) {
       data_eval_stack.push(&(additional_data[node.ptr]));
     } else if (data_input->contains(node.ptr)) {
       data_eval_stack.push(&(*data_input)[node.ptr]);
@@ -328,8 +332,10 @@ class Renderer : public NodeVisitor {
       make_result(args[0]->get<const json::number_integer_t>() % divisor);
     } break;
     case Op::AtId: {
-      const auto container = get_arguments<1, 0, false>(node)[0];
+      const auto container = get_arguments<1>(node)[0];
+      resolve_names = false;
       node.arguments[1]->accept(*this);
+      resolve_names = true;
       if (not_found_stack.empty()) {
         throw_renderer_error("could not find element with given name", node);
       }
