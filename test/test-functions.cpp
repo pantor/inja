@@ -205,6 +205,8 @@ TEST_CASE("functions") {
     CHECK(env.render("{{ exists(\"zipcode\") }}", data) == "false");
     CHECK(env.render("{{ exists(name) }}", data) == "false");
     CHECK(env.render("{{ exists(property) }}", data) == "true");
+    CHECK(env.render("{% set new_name = \"Paul\" %}{{ exists(\"new_name\") }}", data) == "true");
+    CHECK(env.render("{% for name in names %}{{ exists(\"loop.index\") }}{% endfor %}", data) == "truetruetruetrue");
 
     // CHECK(env.render("{{ exists(\"keywords\") and length(keywords) > 0 }}", data) == "false");
   }

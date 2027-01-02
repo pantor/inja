@@ -368,7 +368,8 @@ class Renderer : public NodeVisitor {
     } break;
     case Op::Exists: {
       auto&& name = get_arguments<1>(node)[0]->get_ref<const json::string_t&>();
-      make_result(data_input->contains(json::json_pointer(DataNode::convert_dot_to_ptr(name))));
+      const json::json_pointer ptr(DataNode::convert_dot_to_ptr(name));
+      make_result(additional_data.contains(ptr) || data_input->contains(ptr));
     } break;
     case Op::ExistsInObject: {
       const auto args = get_arguments<2>(node);
